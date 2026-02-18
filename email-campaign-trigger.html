@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auroedge — Campaign Launcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --surface: #111114;
+    --border: #1e1e24;
+    --red: #c0392b;
+    --red-glow: rgba(192,57,43,0.4);
+    --red-dim: rgba(192,57,43,0.15);
+    --text: #e8e8ec;
+    --muted: #5a5a6e;
+    --accent: #ff6b52;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(192,57,43,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192,57,43,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  /* Radial glow center */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(192,57,43,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 56px 48px;
+    text-align: center;
+    z-index: 10;
+  }
+
+  /* Top accent bar */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--red-dim);
+    border: 1px solid rgba(192,57,43,0.3);
+    border-radius: 2px;
+    padding: 6px 14px;
+    margin-bottom: 40px;
+  }
+
+  .logo-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .logo-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--red);
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 30%, #888 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+
+  .stat {
+    background: var(--bg);
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--text);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+  }
+
+  /* Main Start Button */
+  .btn-start {
+    position: relative;
+    width: 100%;
+    padding: 20px 32px;
+    background: var(--red);
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.12em;
+    color: #fff;
+    transition: all 0.2s ease;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .btn-start::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .btn-start:hover::before { opacity: 1; }
+
+  .btn-start:hover {
+    background: #a93226;
+    box-shadow: 0 0 40px var(--red-glow);
+    transform: translateY(-1px);
+  }
+
+  .btn-start:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+
+  .btn-start:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  /* Icon */
+  .btn-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Status message */
+  .status-area {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .status-msg {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .status-msg.show { display: flex; }
+
+  .status-msg.loading {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .status-msg.success {
+    background: rgba(39,174,96,0.1);
+    border: 1px solid rgba(39,174,96,0.3);
+    color: #2ecc71;
+  }
+
+  .status-msg.error {
+    background: rgba(192,57,43,0.1);
+    border: 1px solid rgba(192,57,43,0.3);
+    color: var(--accent);
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-top-color: var(--muted);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .wf-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+
+  /* Ripple */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    background: rgba(255,255,255,0.25);
+    transform: scale(0);
+    animation: ripple-anim 0.6s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes ripple-anim {
+    to { transform: scale(20); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo-badge">
+    <div class="logo-dot"></div>
+    <span class="logo-text">Auroedge Pvt. Ltd.</span>
+  </div>
+
+  <h1>Campaign<br>Launcher</h1>
+  <p class="subtitle">AI-Personalized Email Campaign · SAP & IT Staffing<br>GPT-4.1 · SMTP · Google Sheets</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-leads">—</div>
+      <div class="stat-label">Leads</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">AI</div>
+      <div class="stat-label">Personalized</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">v4.0</div>
+      <div class="stat-label">Version</div>
+    </div>
+  </div>
+
+  <button class="btn-start" id="startBtn" onclick="triggerCampaign(event)">
+    <div class="btn-inner">
+      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+      <span id="btnText">START CAMPAIGN</span>
+    </div>
+  </button>
+
+  <div class="status-area">
+    <div class="status-msg loading" id="statusLoading">
+      <div class="spinner"></div>
+      <span>Triggering workflow… please wait</span>
+    </div>
+    <div class="status-msg success" id="statusSuccess">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Campaign launched successfully!</span>
+    </div>
+    <div class="status-msg error" id="statusError">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="errorMsg">Something went wrong. Try again.</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-label">Automated Email v4.0</span>
+    <span class="wf-badge">n8n · Webhook Trigger</span>
+  </div>
+</div>
+
+<script>
+  const WEBHOOK_URL = 'https://n8n.srv985981.hstgr.cloud/webhook/738c7213-f243-44a7-a6db-f1d1955a2e49';
+
+  // Animate stat on load
+  setTimeout(() => {
+    document.getElementById('stat-leads').textContent = '280+';
+  }, 600);
+
+  function showStatus(type) {
+    ['statusLoading','statusSuccess','statusError'].forEach(id => {
+      document.getElementById(id).classList.remove('show');
+    });
+    if (type) document.getElementById('status' + type).classList.add('show');
+  }
+
+  async function triggerCampaign(e) {
+    const btn = document.getElementById('startBtn');
+    const btnText = document.getElementById('btnText');
+
+    // Ripple effect
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.left = (e.clientX - rect.left - 10) + 'px';
+    ripple.style.top = (e.clientY - rect.top - 10) + 'px';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+
+    // Disable & show loading
+    btn.disabled = true;
+    btnText.textContent = 'LAUNCHING…';
+    showStatus('Loading');
+
+    try {
+      const res = await fetch(WEBHOOK_URL, { method: 'GET' });
+
+      if (res.ok || res.status === 200) {
+        btnText.textContent = 'LAUNCHED ✓';
+        showStatus('Success');
+        // Reset after 5s
+        setTimeout(() => {
+          btn.disabled = false;
+          btnText.textContent = 'START CAMPAIGN';
+          showStatus(null);
+        }, 5000);
+      } else {
+        throw new Error('HTTP ' + res.status);
+      }
+    } catch (err) {
+      document.getElementById('errorMsg').textContent = err.message || 'Connection failed. Check n8n is running.';
+      showStatus('Error');
+      btn.disabled = false;
+      btnText.textContent = 'START CAMPAIGN';
+    }
+  }
+</script>
+</body>
+</html>
